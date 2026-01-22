@@ -32,7 +32,7 @@ export const ffmpeg = async ({ debug, ...ffmpegParams }: FFmpegParams) => {
     if (inputSeeking !== undefined) {
       params.push('-ss', parseTime(inputSeeking));
     }
-    if (input) {
+    if (input !== undefined) {
       params.push(...parseInput(input));
     }
     if (audio) {
@@ -69,7 +69,7 @@ export const ffmpeg = async ({ debug, ...ffmpegParams }: FFmpegParams) => {
     if (pixelFormat) {
       params.push('-pix_fmt', pixelFormat);
     }
-    if (map) {
+    if (map !== undefined) {
       if (typeof map === 'string') {
         params.push('-map', map);
       } else {
