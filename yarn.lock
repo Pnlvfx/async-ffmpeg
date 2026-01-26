@@ -120,10 +120,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@goatjs/core@npm:1.54.0":
-  version: 1.54.0
-  resolution: "@goatjs/core@npm:1.54.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Fcore%2F-%2F%40goatjs%2Fcore-1.54.0.tgz"
-  checksum: 10c0/e4300f3dc39879756fae81c58ff67b0c6f6155d4fd3faa783f0ec35975aac97011539e6dd0f4fe3657a5d28e52f0dbb0a3375a95a8564a6cd7f485fe72d0e246
+"@goatjs/core@npm:1.61.0":
+  version: 1.61.0
+  resolution: "@goatjs/core@npm:1.61.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Fcore%2F-%2F%40goatjs%2Fcore-1.61.0.tgz"
+  checksum: 10c0/5e09884240175f823abe7d609cab902420d3dda29f4edebffab10b2d9632f40117678ba7aa9b455d354e826521783c31e298a64554c9c2484b77e611b2a15bd0
   languageName: node
   linkType: hard
 
@@ -137,48 +137,48 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@goatjs/node@npm:1.54.0, @goatjs/node@npm:^1.54.0":
-  version: 1.54.0
-  resolution: "@goatjs/node@npm:1.54.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Fnode%2F-%2F%40goatjs%2Fnode-1.54.0.tgz"
+"@goatjs/node@npm:1.61.0, @goatjs/node@npm:^1.61.0":
+  version: 1.61.0
+  resolution: "@goatjs/node@npm:1.61.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Fnode%2F-%2F%40goatjs%2Fnode-1.61.0.tgz"
   dependencies:
-    "@goatjs/core": "npm:1.54.0"
+    "@goatjs/core": "npm:1.61.0"
     sanitize-filename: "npm:1.6.3"
   peerDependencies:
     prettier: "*"
   peerDependenciesMeta:
     prettier:
       optional: true
-  checksum: 10c0/631abf6a0436a472d12518d06b9a40a682c724c184db2c7c66f0233e554f63cc9c93388233f7d89ab1d200858ac5ce118c7a3390c4c38c28ee5d92a59659c24c
+  checksum: 10c0/62d69bac273bc08a77d2ac2ecc73ff3b111ba1a18cbe2884796eee51a8a55e70b535a3d95ae1889999b5bac5586e6216fb6ea864fe3ab6fc9179a04d1e26eb1b
   languageName: node
   linkType: hard
 
-"@goatjs/rimraf@npm:^1.54.0":
-  version: 1.54.0
-  resolution: "@goatjs/rimraf@npm:1.54.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Frimraf%2F-%2F%40goatjs%2Frimraf-1.54.0.tgz"
+"@goatjs/rimraf@npm:^1.61.0":
+  version: 1.61.0
+  resolution: "@goatjs/rimraf@npm:1.61.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Frimraf%2F-%2F%40goatjs%2Frimraf-1.61.0.tgz"
   bin:
     rimraf: dist/cli/rimraf.js
-  checksum: 10c0/59e86618c70b464488d8f04719d013396145d6f63f4d3e22f06c73c10af92b32df1a8408f44f76029c343054df2d7cffa7d9236db536771168e66c1f4e1f18a4
+  checksum: 10c0/4f55fb315017359944468fec63669f38174e556b6e44704c824ba684ddbb0e3dbd5bc55f91a8c71208445f459433d447522891babd93e912e0c665a8344d69fc
   languageName: node
   linkType: hard
 
-"@goatjs/ts-unused-exports@npm:1.54.0":
-  version: 1.54.0
-  resolution: "@goatjs/ts-unused-exports@npm:1.54.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Fts-unused-exports%2F-%2F%40goatjs%2Fts-unused-exports-1.54.0.tgz"
+"@goatjs/ts-unused-exports@npm:1.61.0":
+  version: 1.61.0
+  resolution: "@goatjs/ts-unused-exports@npm:1.61.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Fts-unused-exports%2F-%2F%40goatjs%2Fts-unused-exports-1.61.0.tgz"
   dependencies:
-    "@goatjs/node": "npm:1.54.0"
+    "@goatjs/node": "npm:1.61.0"
     ts-unused-exports: "npm:^11.0.1"
   peerDependencies:
     typescript: "*"
-  checksum: 10c0/6e80d82bae33cd560a79a32b3d5cf6c2f95d2fa659ec9da6240e55c079758d3b769d1307556357f0e8dc6e728376b596abc92c8ef47c4adbb7e40187f72dc6de
+  checksum: 10c0/0423b3aca194edccc9b3d2989de5b0b09575fcbeaf61083e6b898c498f902031c2b008bb2b0ad665509ec132053d1d505c5a7171fb72dc1ee9ae64c48aec3e3b
   languageName: node
   linkType: hard
 
-"@goatjs/typescript-config@npm:^1.54.0":
-  version: 1.54.0
-  resolution: "@goatjs/typescript-config@npm:1.54.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Ftypescript-config%2F-%2F%40goatjs%2Ftypescript-config-1.54.0.tgz"
+"@goatjs/typescript-config@npm:^1.61.0":
+  version: 1.61.0
+  resolution: "@goatjs/typescript-config@npm:1.61.0::__archiveUrl=https%3A%2F%2Feurope-west8-npm.pkg.dev%2Fopen-gto-2%2Fgoat%2F%40goatjs%2Ftypescript-config%2F-%2F%40goatjs%2Ftypescript-config-1.61.0.tgz"
   peerDependencies:
     typescript: "*"
-  checksum: 10c0/9fbf2846babd511a99038be7427d686a09fed95647f3afbbe57c1c83eb022cd54b0055bb198c6f1677db60193561611fcdbe8cd8fabd1618c1e858701a36c443
+  checksum: 10c0/84367522aba3a889454e6bd6d888747d46f229664c12e0b99781397b57f485fa570ccdfbae5730ffa7ae127e712252cbc88360ce8bbdf617979963dd29dcc252
   languageName: node
   linkType: hard
 
@@ -428,11 +428,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "async-ffmpeg@workspace:."
   dependencies:
-    "@goatjs/node": "npm:^1.54.0"
+    "@goatjs/node": "npm:^1.61.0"
     "@goatjs/node-eslint": "npm:^1.36.0"
-    "@goatjs/rimraf": "npm:^1.54.0"
-    "@goatjs/ts-unused-exports": "npm:1.54.0"
-    "@goatjs/typescript-config": "npm:^1.54.0"
+    "@goatjs/rimraf": "npm:^1.61.0"
+    "@goatjs/ts-unused-exports": "npm:1.61.0"
+    "@goatjs/typescript-config": "npm:^1.61.0"
     "@types/node": "npm:^25.0.10"
     eslint: "npm:^9.39.2"
     husky: "npm:^9.1.7"

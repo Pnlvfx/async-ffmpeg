@@ -46,11 +46,11 @@
     "README.md"
   ],
   "devDependencies": {
-    "@goatjs/node": "^1.54.0",
+    "@goatjs/node": "^1.61.0",
     "@goatjs/node-eslint": "^1.36.0",
-    "@goatjs/rimraf": "^1.54.0",
-    "@goatjs/ts-unused-exports": "1.54.0",
-    "@goatjs/typescript-config": "^1.54.0",
+    "@goatjs/rimraf": "^1.61.0",
+    "@goatjs/ts-unused-exports": "1.61.0",
+    "@goatjs/typescript-config": "^1.61.0",
     "@types/node": "^25.0.10",
     "eslint": "^9.39.2",
     "husky": "^9.1.7",
