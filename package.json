@@ -1,16 +1,17 @@
 {
   "name": "async-ffmpeg",
-  "description": "Node interaction with ffmpeg in node.js promise style.",
   "version": "2025.8.30",
-  "author": {
-    "email": "simonegauli@gmail.com",
-    "name": "Simone Gauli"
-  },
+  "description": "Node interaction with ffmpeg in node.js promise style.",
   "repository": {
     "type": "git",
     "url": "https://github.com/Pnlvfx/async-ffmpeg.git"
   },
   "license": "MIT",
+  "author": {
+    "email": "simonegauli@gmail.com",
+    "name": "Simone Gauli"
+  },
+  "sideEffects": false,
   "type": "module",
   "exports": {
     ".": {
@@ -29,33 +30,25 @@
       "require": "./dist/screen-capture.js"
     }
   },
-  "scripts": {
-    "tsc": "tsc --noEmit",
-    "unused": "node tools/unused.ts",
-    "test": "",
-    "lint": "eslint",
-    "build": "rimraf dist && eslint && tsc -p tsconfig.build.json",
-    "prepare": "husky",
-    "prepack": "yarn build",
-    "prepublishOnly": "yarn test && yarn lint",
-    "update": "yarn upgrade-interactive"
-  },
   "files": [
-    "dist",
-    "LICENSE",
-    "README.md"
+    "dist"
   ],
+  "scripts": {
+    "build": "rimraf dist && eslint && tsc -p tsconfig.build.json",
+    "lint": "eslint",
+    "ncu": "pnpm update --interactive --latest",
+    "tsc": "tsc --noEmit"
+  },
   "devDependencies": {
-    "@goatjs/node": "^1.61.0",
-    "@goatjs/node-eslint": "^1.36.0",
-    "@goatjs/rimraf": "^1.61.0",
-    "@goatjs/ts-unused-exports": "1.61.0",
-    "@goatjs/typescript-config": "^1.61.0",
+    "@eslint/config-helpers": "^0.7.0",
+    "@goatjs/node": "^2.35.0",
+    "@goatjs/node-eslint": "^3.30.0",
+    "@goatjs/rimraf": "^2.14.0",
+    "@goatjs/typescript-config": "^2.2.0",
     "@types/node": "^25.0.10",
-    "eslint": "^9.39.2",
-    "husky": "^9.1.7",
+    "eslint": "^10.10.0",
     "prettier": "^3.8.1",
     "typescript": "^5.9.3"
   },
-  "packageManager": "yarn@4.12.0+sha512.f45ab632439a67f8bc759bf32ead036a1f413287b9042726b7cc4818b7b49e14e9423ba49b18f9e06ea4941c1ad062385b1d8760a8d5091a1a31e5f6219afca8"
+  "packageManager": "pnpm@12.3.4"
 }

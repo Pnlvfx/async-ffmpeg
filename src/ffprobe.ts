@@ -19,7 +19,8 @@ const parseFfprobeOutput = (out: string): FfprobeData => {
     while (line !== undefined) {
       if (line.toLowerCase() == '[/' + name + ']') {
         return data2;
-      } else if (line.startsWith('[')) {
+      }
+      if (line.startsWith('[')) {
         line = lines.shift();
         continue;
       }

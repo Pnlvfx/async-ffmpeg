@@ -12,7 +12,7 @@ npm install async-ffmpeg
 ```
 
 ```bash
-yarn add async-ffmpeg
+pnpm add async-ffmpeg
 ```
 
 ## Prerequisites
