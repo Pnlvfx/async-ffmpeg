@@ -23,11 +23,6 @@
       "types": "./dist/ffprobe.d.ts",
       "import": "./dist/ffprobe.js",
       "require": "./dist/ffprobe.js"
-    },
-    "./screen-capture": {
-      "types": "./dist/screen-capture.d.ts",
-      "import": "./dist/screen-capture.js",
-      "require": "./dist/screen-capture.js"
     }
   },
   "files": [
@@ -41,14 +36,14 @@
   },
   "devDependencies": {
     "@eslint/config-helpers": "^0.7.0",
-    "@goatjs/node": "^2.35.0",
-    "@goatjs/node-eslint": "^3.30.0",
-    "@goatjs/rimraf": "^2.14.0",
-    "@goatjs/typescript-config": "^2.2.0",
-    "@types/node": "^25.0.10",
-    "eslint": "^10.10.0",
-    "prettier": "^3.8.1",
-    "typescript": "^5.9.3"
+    "@goatjs/node": "^2.47.0",
+    "@goatjs/node-eslint": "^3.58.0",
+    "@goatjs/rimraf": "^2.15.0",
+    "@goatjs/typescript-config": "^2.5.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
+    "typescript": "6.0.3"
   },
-  "packageManager": "pnpm@12.3.4"
+  "packageManager": "pnpm@12.16.1"
 }

@@ -1,36 +1,37 @@
+import type { Stream } from 'node:stream';
 import { spawn } from 'node:child_process';
-import internal from 'node:stream';
 
-export const startCommand = async (command: string, params: string[], stream?: internal.Readable) => {
-  return new Promise<void>((resolve, reject) => {
-    const ffmpegProcess = spawn(command, params);
-    if (stream) {
-      stream.on('error', reject);
-      stream.resume();
-      stream.pipe(ffmpegProcess.stdin);
-      ffmpegProcess.stdin.on('error', reject);
-    }
+export const runProcess = async (command: string, params: string[], input?: Stream) => {
+  return new Promise<string>((resolve, reject) => {
+    const child = spawn(command, params, { windowsHide: true });
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
 
-    let wasResolved = false;
+    let stdout = '';
     let stderr = '';
 
-    ffmpegProcess.on('error', reject);
+    child.on('error', reject);
 
-    ffmpegProcess.stderr.on('data', (data: Buffer) => {
-      stderr += data.toString();
+    child.stdout.on('data', (chunk: string) => {
+      stdout += chunk;
     });
 
-    const onEnd = (code: number) => {
-      if (wasResolved) return;
-      if (code === 0) {
-        resolve();
-        wasResolved = true;
-      } else {
-        reject(new Error(`FFmpeg error: ${stderr}`));
-      }
-    };
+    child.stderr.on('data', (chunk: string) => {
+      stderr += chunk;
+    });
 
-    ffmpegProcess.on('close', onEnd);
-    ffmpegProcess.on('exit', onEnd);
+    child.on('close', (code, signal) => {
+      if (code === 0) resolve(stdout);
+      else reject(new Error(`${command} failed (${(code ?? signal ?? 'unknown').toString()}): ${stderr.trim()}`));
+    });
+
+    if (!input) return;
+
+    input.on('error', reject);
+    // The process may stop reading before the stream ends, in that case its exit code decides the outcome.
+    child.stdin.on('error', (error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EPIPE') reject(error);
+    });
+    input.pipe(child.stdin);
   });
 };

@@ -1,4 +1,4 @@
-import { Readable } from 'node:stream';
+import type { Readable } from 'node:stream';
 
 export interface Time {
   hours?: number;
@@ -11,35 +11,23 @@ const audioBitrates = [32, 48, 64, 96, 128, 160, 192, 224, 256, 320, 384, 448, 5
 
 type AudioBitrateNumber = (typeof audioBitrates)[number];
 
-type AudioBitrateStr = `${AudioBitrateNumber}k`;
+type AudioBitrateString = `${AudioBitrateNumber}k`;
 
-export type AudioBitrate = AudioBitrateNumber | AudioBitrateStr;
-
-const isValidAudioBitrateNum = (bitrate: number): bitrate is AudioBitrateNumber => {
-  return audioBitrates.includes(bitrate as AudioBitrateNumber);
-};
-
-const isValidAudioBitrateStr = (bitrate: string): bitrate is AudioBitrateStr => {
-  return audioBitrates.map((a) => `${a.toString()}K`).includes(bitrate as AudioBitrateStr);
-};
+export type AudioBitrate = AudioBitrateNumber | AudioBitrateString;
 
 export const isValidAudioBitrate = (bitrate: number | string): bitrate is AudioBitrate => {
-  if (typeof bitrate === 'number') return isValidAudioBitrateNum(bitrate);
-  return isValidAudioBitrateStr(bitrate);
+  return audioBitrates.some((candidate) => candidate === bitrate || `${candidate.toString()}k` === bitrate);
 };
 
-/**
- * Options for configuring FFmpeg commands.
- */
+/** Options for configuring FFmpeg commands. */
 export interface FFmpegParams {
-  /** Input file path. Equivalent to the `-i` option in FFmpeg. */
+  /** Input file path, a list of input file paths, or a readable stream piped to FFmpeg. Equivalent to the `-i` option in FFmpeg. */
   input: string | string[] | Readable;
 
-  /** audio-only input path. Equivalent to the `-i` option in FFmpeg. */
+  /** Additional audio-only input path. Equivalent to a second `-i` option in FFmpeg. */
   audio?: string;
 
   /** Output file path. This is a required field. */
-
   output: string;
 
   /** Duration of the output video in seconds. Equivalent to the `-t` option in FFmpeg. */
@@ -57,10 +45,10 @@ export interface FFmpegParams {
   /** Audio bitrate in kbps for the output audio. Equivalent to the `-b:a` option in FFmpeg. */
   audioBitrate?: AudioBitrate;
 
-  /** Number of times to loop the input. Equivalent to the `-loop` option in FFmpeg. */
+  /** Number of times to loop the input. Equivalent to the `-loop` input option in FFmpeg. */
   loop?: number;
 
-  /** Frame rate of the output video. Equivalent to the `-r` option in FFmpeg. */
+  /** Frame rate used to read the input. Equivalent to the `-framerate` input option in FFmpeg. */
   framerate?: number;
 
   /** Video filter to apply. Equivalent to the `-vf` option in FFmpeg. */
@@ -81,17 +69,14 @@ export interface FFmpegParams {
   /** set the number of video frames to record. Equivalent to the `-vframes` option in FFmpeg. */
   videoFrames?: number;
 
-  /** Add any extra parameter. Example: ['-video_size', '1024x768'].*/
+  /** Add any extra parameter. Example: ['-video_size', '1024x768']. */
   extra?: string[];
 
-  /** Whetever process or not the video. Default: false.*/
+  /** Whether to drop the video stream from the output. Equivalent to the `-vn` option in FFmpeg. Default: false. */
   noVideo?: boolean;
 
-  /** The output format.*/
+  /** The output format. */
   outputFormat?: 'mp4' | 'avi' | 'mkv' | 'webm' | 'mov' | 'flv' | 'mp3' | 'ogg' | 'wav';
-
-  /** Whether to include debug information. Default: false.*/
-  debug?: boolean;
 
   /** Set logging level and flags used by the library. Default value: "info". */
   logLevel?: 'info' | 'quiet' | 'panic' | 'fatal' | 'warning' | 'verbose' | 'debug' | 'trace';

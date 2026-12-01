@@ -1,111 +1,89 @@
-import type { FfprobeData, FfprobeStream } from './types/ffprobe.js';
-import { spawn } from 'node:child_process';
-import { Stream } from 'node:stream';
+import type { Stream } from 'node:stream';
+import type { FfprobeBlock, FfprobeData, FfprobeStream } from './types/ffprobe.js';
+import { runProcess } from './lib/process.js';
 
-const parseFfprobeOutput = (out: string): FfprobeData => {
-  let lines = out.split(/\r\n|\r|\n/);
-  lines = lines.filter((line) => line.length > 0);
+const lineBreakPattern = /\r\n|\r|\n/;
+const numberPattern = /^\d+(?:\.\d+)?$/;
+const tagPrefix = 'TAG:';
+const dispositionPrefix = 'DISPOSITION:';
 
-  const data: FfprobeData = {
-    streams: [],
-    format: {},
-    chapters: [],
-  };
+export const ffprobe = async (file: string | Stream) => {
+  const input = typeof file === 'string' ? undefined : file;
+  const source = typeof file === 'string' ? file : 'pipe:0';
+  const output = await runProcess('ffprobe', ['-show_streams', '-show_format', '-show_chapters', source], input);
+  return parseFfprobeOutput(output);
+};
 
-  const parseBlock = (name: string) => {
-    const data2: Record<string, string | number> = {};
+const parseFfprobeOutput = (output: string): FfprobeData => {
+  const lines = output.split(lineBreakPattern).filter((line) => line.length > 0);
+  const data: FfprobeData = { streams: [], format: {}, chapters: [] };
+  let position = 0;
 
-    let line = lines.shift();
+  const readBlock = (name: string) => {
+    const closingLine = `[/${name}]`;
+    const block: FfprobeBlock = {};
+    let line = lines.at(position);
     while (line !== undefined) {
-      if (line.toLowerCase() == '[/' + name + ']') {
-        return data2;
-      }
-      if (line.startsWith('[')) {
-        line = lines.shift();
-        continue;
-      }
-
-      const kv = /^([^=]+)=(.*)$/.exec(line);
-      const rgx1 = kv?.at(1);
-      const rgx2 = kv?.at(2);
-      if (rgx1 && rgx2) {
-        data2[rgx1] = !rgx1.startsWith('TAG:') && /^\d+(\.\d+)?$/.test(rgx2) ? Number(rgx2) : rgx2;
-      }
-
-      line = lines.shift();
+      position += 1;
+      if (line.toLowerCase() === closingLine) return block;
+      if (!line.startsWith('[')) assignField(block, line);
+      line = lines.at(position);
     }
-
-    return data2;
+    return block;
   };
 
-  let line = lines.shift();
-  while (line !== undefined) {
-    if (/^\[stream/i.test(line)) {
-      const stream = parseBlock('stream');
-      data.streams.push(stream as FfprobeStream);
-    } else if (/^\[chapter/i.test(line)) {
-      const chapter = parseBlock('chapter');
-      data.chapters.push(chapter);
-    } else if (line.toLowerCase() === '[format]') {
-      data.format = parseBlock('format');
+  const readSection = (header: string) => {
+    switch (header.toLowerCase()) {
+      case '[stream]': {
+        data.streams.push(toStream(readBlock('stream')));
+        return;
+      }
+      case '[chapter]': {
+        data.chapters.push(readBlock('chapter'));
+        return;
+      }
+      case '[format]': {
+        data.format = readBlock('format');
+        return;
+      }
     }
+  };
 
-    line = lines.shift();
+  let line = lines.at(position);
+  while (line !== undefined) {
+    position += 1;
+    readSection(line);
+    line = lines.at(position);
   }
 
   return data;
 };
 
-export const ffprobe = async (file: string | Stream) => {
-  return new Promise<FfprobeData>((resolve, reject) => {
-    const isStream = file instanceof Stream;
-    const src = isStream ? 'pipe:0' : file;
-    // eslint-disable-next-line sonarjs/no-os-command-from-path
-    const ffprobeProcess = spawn('ffprobe', ['-show_streams', '-show_format', src], { windowsHide: true });
+const assignField = (block: FfprobeBlock, line: string) => {
+  const separator = line.indexOf('=');
+  const value = line.slice(separator + 1);
+  if (separator < 1 || value.length === 0) return;
+  const key = line.slice(0, separator);
 
-    let stdout = '';
-    let stderr = '';
-
-    ffprobeProcess.on('error', reject);
-
-    ffprobeProcess.stdout.on('data', (data: Buffer) => {
-      stdout += data.toString();
-    });
-
-    ffprobeProcess.stderr.on('data', (data: Buffer) => {
-      stderr += data.toString();
-    });
-
-    // eslint-disable-next-line sonarjs/cognitive-complexity
-    ffprobeProcess.on('close', (code) => {
-      if (code === 0) {
-        const data = parseFfprobeOutput(stdout);
-        for (const target of [data.format, ...data.streams]) {
-          const legacyTagKeys = Object.keys(target).filter((key: string) => /^TAG:/.exec(key));
-          if (legacyTagKeys.length > 0) {
-            target.tags = target.tags ?? {};
-
-            for (const tagKey of legacyTagKeys) {
-              target.tags[tagKey.slice(4)] = target[tagKey];
-              // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-              delete target[tagKey];
-            }
-          }
-
-          const legacyDispositionKeys = Object.keys(target).filter((key: string) => /^DISPOSITION:/.exec(key));
-
-          if (legacyDispositionKeys.length > 0) {
-            target.disposition = target.disposition ?? {};
-
-            for (const dispositionKey of legacyDispositionKeys) {
-              target.disposition[dispositionKey.slice(12)] = target[dispositionKey];
-              // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-              delete target[dispositionKey];
-            }
-          }
-        }
-        resolve(data);
-      } else reject(new Error(stderr));
-    });
-  });
+  if (key.startsWith(tagPrefix)) {
+    block.tags ??= {};
+    block.tags[key.slice(tagPrefix.length)] = value;
+    return;
+  }
+  if (key.startsWith(dispositionPrefix)) {
+    block.disposition ??= {};
+    block.disposition[key.slice(dispositionPrefix.length)] = parseValue(value);
+    return;
+  }
+  block[key] = parseValue(value);
 };
+
+const parseValue = (value: string) => (numberPattern.test(value) ? +value : value);
+
+const toStream = (block: FfprobeBlock): FfprobeStream => {
+  const { index } = block;
+  if (typeof index !== 'number') throw new TypeError('ffprobe returned a stream without a valid index.');
+  return { ...block, index };
+};
+
+export type { FfprobeData, FfprobeFormat, FfprobeStream } from './types/ffprobe.js';

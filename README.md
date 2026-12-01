@@ -71,30 +71,6 @@ const stream = createReadStream('video.mp4');
 const streamInfo = await ffprobe(stream);
 ```
 
-### Screen Capture (Linux)
-
-```javascript
-import { X11ScreenCapture } from 'async-ffmpeg/screen-capture';
-
-const screenCapture = X11ScreenCapture({
-  display: ':0',
-  width: 1920,
-  height: 1080,
-  framerate: 30,
-  x: 0,
-  y: 0,
-  output: 'screen-recording.mp4',
-});
-
-// Start recording
-await screenCapture.startRecording();
-
-// Stop after 10 seconds
-setTimeout(async () => {
-  await screenCapture.stopRecording();
-}, 10000);
-```
-
 ## API Reference
 
 ### ffmpeg(params)
@@ -103,36 +79,35 @@ Main function for executing FFmpeg operations.
 
 #### Parameters
 
-| Parameter       | Type                 | Description                              |
-| --------------- | -------------------- | ---------------------------------------- |
-| `input`         | `string \| Readable` | Input file path or readable stream       |
-| `output`        | `string`             | Output file path                         |
-| `audio`         | `string`             | Additional audio input file              |
-| `audioCodec`    | `string`             | Audio codec (e.g., 'aac', 'mp3', 'flac') |
-| `audioBitrate`  | `string \| number`   | Audio bitrate (e.g., '128k' or 128)      |
-| `videoCodec`    | `string`             | Video codec (e.g., 'libx264', 'libx265') |
-| `codec`         | `string`             | General codec setting                    |
-| `duration`      | `Time`               | Duration to process                      |
-| `framerate`     | `number`             | Video framerate                          |
-| `inputSeeking`  | `Time`               | Seek to position in input                |
-| `outputSeeking` | `Time`               | Seek to position in output               |
-| `videoFilter`   | `string`             | Video filter string                      |
-| `pixelFormat`   | `string`             | Pixel format (e.g., 'yuv420p')           |
-| `map`           | `string \| string[]` | Stream mapping                           |
-| `videoFrames`   | `number`             | Number of video frames to output         |
-| `loop`          | `number`             | Loop input                               |
-| `noVideo`       | `boolean`            | Disable video output                     |
-| `outputFormat`  | `string`             | Output format                            |
-| `logLevel`      | `string`             | FFmpeg log level                         |
-| `extra`         | `string[]`           | Additional FFmpeg parameters             |
-| `debug`         | `boolean`            | Enable debug output                      |
+| Parameter       | Type                              | Description                                        |
+| --------------- | --------------------------------- | -------------------------------------------------- |
+| `input`         | `string \| string[] \| Readable`  | Input file path, list of paths, or readable stream |
+| `output`        | `string`                          | Output file path                                   |
+| `audio`         | `string`                          | Additional audio input file                        |
+| `audioCodec`    | `'copy' \| 'aac' \| 'libmp3lame'` | Audio codec                                        |
+| `audioBitrate`  | `AudioBitrate`                    | Audio bitrate in kbps (e.g., '128k' or 128)        |
+| `videoCodec`    | `'copy' \| 'libx264'`             | Video codec                                        |
+| `codec`         | `'copy'`                          | General codec setting                              |
+| `duration`      | `Time`                            | Duration to process                                |
+| `framerate`     | `number`                          | Video framerate                                    |
+| `inputSeeking`  | `Time`                            | Seek to position in input                          |
+| `outputSeeking` | `Time`                            | Seek to position in output                         |
+| `videoFilter`   | `string`                          | Video filter string                                |
+| `pixelFormat`   | `string`                          | Pixel format (e.g., 'yuv420p')                     |
+| `map`           | `string \| string[]`              | Stream mapping                                     |
+| `videoFrames`   | `number`                          | Number of video frames to output                   |
+| `loop`          | `number`                          | Loop input                                         |
+| `noVideo`       | `boolean`                         | Disable video output                               |
+| `outputFormat`  | `string`                          | Output format                                      |
+| `logLevel`      | `string`                          | FFmpeg log level                                   |
+| `extra`         | `string[]`                        | Additional FFmpeg parameters                       |
 
 #### Time Format
 
 The `Time` type accepts:
 
 - Numbers (seconds): `30`, `120.5`
-- Time strings: `'00:01:30'`, `'1:30'`, `'90'`
+- Objects: `{ minutes: 1, seconds: 30 }`, `{ hours: 1, milliseconds: 500 }`
 
 ### ffprobe(input)
 
@@ -152,29 +127,6 @@ Returns a `FfprobeData` object containing:
 - `format`: Format information (duration, bitrate, etc.)
 - `chapters`: Chapter information
 
-### X11ScreenCapture(params)
-
-Screen capture functionality for Linux systems.
-
-#### Parameters
-
-| Parameter   | Type     | Description                 |
-| ----------- | -------- | --------------------------- |
-| `display`   | `string` | Display number (e.g., ':0') |
-| `width`     | `number` | Capture width               |
-| `height`    | `number` | Capture height              |
-| `framerate` | `number` | Recording framerate         |
-| `x`         | `number` | X position to start capture |
-| `y`         | `number` | Y position to start capture |
-| `output`    | `string` | Output file path            |
-
-#### Returns
-
-Object with methods:
-
-- `startRecording()`: Start screen recording
-- `stopRecording()`: Stop screen recording
-
 ## Examples
 
 ### Video Processing
@@ -185,14 +137,14 @@ await ffmpeg({
   input: 'video.mp4',
   output: 'audio.mp3',
   noVideo: true,
-  audioCodec: 'mp3',
+  audioCodec: 'libmp3lame',
 });
 
 // Create thumbnail
 await ffmpeg({
   input: 'video.mp4',
   output: 'thumbnail.jpg',
-  inputSeeking: '00:00:10',
+  inputSeeking: { seconds: 10 },
   videoFrames: 1,
 });
 
@@ -238,7 +190,6 @@ await ffmpeg({
   output: 'filtered.mp4',
   videoFilter: 'scale=1920:1080,fps=30',
   extra: ['-preset', 'fast', '-crf', '23'],
-  debug: true, // Show FFmpeg command
 });
 ```
 
@@ -263,7 +214,8 @@ try {
 The package includes full TypeScript definitions:
 
 ```typescript
-import { ffmpeg, ffprobe, type FFmpegParams, type FfprobeData } from 'async-ffmpeg';
+import { ffmpeg, type FFmpegParams } from 'async-ffmpeg';
+import { ffprobe, type FfprobeData } from 'async-ffmpeg/ffprobe';
 
 const params: FFmpegParams = {
   input: 'input.mp4',
@@ -276,9 +228,8 @@ const mediaInfo: FfprobeData = await ffprobe('video.mp4');
 
 ## Requirements
 
-- Node.js 14+ (ES modules support)
-- FFmpeg installed and accessible in PATH
-- Linux system for screen capture functionality
+- Node.js 18+ (ES modules support)
+- FFmpeg and FFprobe installed and accessible in PATH
 
 ## License
 
