@@ -16,13 +16,11 @@
   "exports": {
     ".": {
       "types": "./dist/ffmpeg.d.ts",
-      "import": "./dist/ffmpeg.js",
-      "require": "./dist/ffmpeg.js"
+      "import": "./dist/ffmpeg.js"
     },
     "./ffprobe": {
       "types": "./dist/ffprobe.d.ts",
-      "import": "./dist/ffprobe.js",
-      "require": "./dist/ffprobe.js"
+      "import": "./dist/ffprobe.js"
     }
   },
   "files": [
@@ -45,5 +43,5 @@
     "prettier": "^3.10.1",
     "typescript": "6.0.3"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.25.1"
 }
